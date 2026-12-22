@@ -1,1 +1,4 @@
-public/vendor/** linguist-vendored
+ public/vendor/** linguist-vendored
+app.js linguist-vendored
+styles.css linguist-vendored
+index.html linguist-vendored
