@@ -1,4 +1,4 @@
  public/vendor/** linguist-vendored
-app.js linguist-vendored
-styles.css linguist-vendored
-index.html linguist-vendored
+app.js linguist-detectable=false
+index.html linguist-detectable=false
+styles.css linguist-detectable=false
