@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Earthquake Risk Forecast (M5.5+)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="traffic-lights" aria-hidden="true">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <span class="terminal-title">earthquake_forecast.py</span>
+        <span class="status-badge">
+          <span class="status-pulse"></span>
+          AI RISK FORECAST
+        </span>
+      </div>
+      <div class="top-bar-right">
+        <span class="muted-label">every M5.5+ earthquake · USGS data (1990–2026)</span>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Centerpiece: 3D Globe Stage -->
+      <section class="globe-stage" id="globeStage">
+        <div class="globe-overlay-top">
+          <div class="map-label">RISK MAP · AI FORECAST</div>
+          <div class="map-sublabel">
+            annual probability of M5.5+ events per 2°×2° cell · not a prediction of exact day or place
+          </div>
+        </div>
+
+        <!-- Subtle Toggle Controls -->
+        <div class="globe-controls-bar">
+          <button id="toggleHeatmapBtn" class="chip-btn active" type="button">Heatmap</button>
+          <button id="toggleRotateBtn" class="chip-btn active" type="button">Auto-rotate</button>
+          <button id="resetViewBtn" class="chip-btn" type="button">Reset view</button>
+        </div>
+
+        <!-- Globe.gl Mount -->
+        <div id="globeViz" class="globe-canvas"></div>
+
+        <!-- Floating Callout Leader Lines & Cards -->
+        <svg id="calloutSvg" class="callout-svg" aria-hidden="true"></svg>
+        <div id="calloutLayer" class="callout-layer" aria-hidden="true"></div>
+
+        <!-- Bottom-Left Risk Legend -->
+        <aside class="risk-legend" aria-label="2026 annual risk probability scale">
+          <div class="legend-title" id="legendTitle">risk in 2026</div>
+          <div class="legend-body">
+            <div class="legend-gradient"></div>
+            <div class="legend-ticks" id="legendTicks">
+              <span>90%</span>
+              <span>45%</span>
+              <span>18%</span>
+              <span>0%</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Bottom-Center Subtle Interaction Hint -->
+        <div class="globe-hint" id="globeHint">
+          drag to orbit · scroll to zoom · hover spikes for details
+        </div>
+
+        <!-- Loading / Error Banner -->
+        <div id="loadingOverlay" class="loading-overlay">
+          <div class="loading-card">
+            <div class="spinner"></div>
+            <div class="loading-text">Loading model forecast &amp; USGS catalog…</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar Panel -->
+      <aside class="sidebar">
+        <!-- Active Year & Playback Controls -->
+        <section class="panel-card year-card">
+          <div class="year-header">
+            <div>
+              <div class="eyebrow">active year</div>
+              <div class="year-display" id="activeYear">1990</div>
+            </div>
+            <div class="year-meta">
+              <span id="yearQuakeCount" class="year-count">—</span>
+              <span class="year-count-label">events this year</span>
+            </div>
+          </div>
+
+          <div class="playback-controls">
+            <button id="playPauseBtn" class="btn-primary" type="button">
+              <span id="playIcon">❚❚</span>
+              <span id="playLabel">Pause</span>
+            </button>
+            <button id="prevYearBtn" class="btn-icon" type="button" title="Previous year">‹</button>
+            <button id="nextYearBtn" class="btn-icon" type="button" title="Next year">›</button>
+            <div class="speed-control">
+              <button id="speedBtn" class="btn-chip" type="button" title="Cycle playback speed">1×</button>
+            </div>
+          </div>
+
+          <div class="scrubber-wrap">
+            <input
+              id="yearScrubber"
+              class="year-scrubber"
+              type="range"
+              min="1990"
+              max="2026"
+              step="1"
+              value="1990"
+              aria-label="Timeline year"
+            />
+            <div class="scrubber-labels">
+              <span>1990</span>
+              <button class="jump-link" data-year="2004" type="button">2004</button>
+              <button class="jump-link" data-year="2011" type="button">2011</button>
+              <button class="jump-link" data-year="2026" type="button">2026</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Stats & Honest Evaluation -->
+        <section class="panel-card stats-card">
+          <div class="eyebrow">live stats</div>
+          <div class="stat-rows">
+            <div class="stat-row">
+              <span class="stat-key">quakes</span>
+              <span class="stat-val accent-amber" id="statQuakes">—</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">test years</span>
+              <span class="stat-val" id="statTestYears">2018 to 2025</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-key">caught</span>
+              <span class="stat-val accent-cyan" id="statCaught">—</span>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="eval-header">
+            <span class="eyebrow">model vs. baseline</span>
+            <span class="eval-note">out-of-sample</span>
+          </div>
+          <table class="eval-table">
+            <thead>
+              <tr>
+                <th>metric</th>
+                <th class="num">model</th>
+                <th class="num">base</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ROC AUC</td>
+                <td class="num accent-green" id="modelAuc">—</td>
+                <td class="num muted" id="baseAuc">—</td>
+              </tr>
+              <tr>
+                <td>Top 5% cap.</td>
+                <td class="num accent-green" id="modelTop5">—</td>
+                <td class="num muted" id="baseTop5">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="eval-footnote" id="evalFootnote">
+            Baseline ranks cells solely by historical avg/yr up to year − 1. Partial year 2026 is excluded from test metrics.
+          </div>
+        </section>
+
+        <!-- Forecast Loop Code Snippet Card -->
+        <section class="panel-card code-card">
+          <div class="code-card-header">
+            <span class="eyebrow">forecast loop <span class="running-tag" id="runningTag">(running)</span></span>
+            <span class="lang-tag">py</span>
+          </div>
+          <pre class="code-block" id="forecastCode"><code><span class="code-line" data-line="0"><span class="ln">1</span><span class="fn">model.fit</span>(quakes[:<span class="num-lit">2015</span>])</span><span class="code-line" data-line="1"><span class="ln">2</span><span class="kw">for</span> cell <span class="kw">in</span> globe:</span><span class="code-line" data-line="2"><span class="ln">3</span>    x = <span class="fn">history</span>(cell, nearby)</span><span class="code-line" data-line="3"><span class="ln">4</span>    risk = <span class="fn">model.predict</span>(x)</span><span class="code-line" data-line="4"><span class="ln">5</span>    <span class="fn">draw</span>(cell, risk)</span></code></pre>
+        </section>
+
+        <!-- Annual Activity Chart -->
+        <section class="panel-card chart-card">
+          <div class="chart-header">
+            <span class="eyebrow">annual M5.5+ activity</span>
+            <span class="muted-small" id="chartActiveInfo">1990</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="activityChart" viewBox="0 0 320 96" preserveAspectRatio="none" role="img" aria-label="Annual M5.5+ earthquake count chart"></svg>
+          </div>
+          <div class="chart-axis">
+            <span>1990</span>
+            <span>2008</span>
+            <span>2026</span>
+          </div>
+        </section>
+
+        <!-- Scientific Framing Note -->
+        <footer class="disclaimer">
+          <strong>Scientific framing:</strong> Estimated annual probability of M5.5+ seismic activity based on historical USGS patterns (1990–2025). Not a deterministic forecast of an exact day, time, or epicenter.
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Libraries via CDN with automatic local vendor fallback -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    if (!window.THREE) {
+      document.write('<script src="public/vendor/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
+  <script>
+    if (!window.topojson) {
+      document.write('<script src="public/vendor/topojson-client.min.js"><\/script>');
+    }
+  </script>
+  <script src="https://unpkg.com/globe.gl@2.35.1/dist/globe.gl.min.js"></script>
+  <script>
+    if (!window.Globe) {
+      document.write('<script src="public/vendor/globe.gl.min.js"><\/script>');
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

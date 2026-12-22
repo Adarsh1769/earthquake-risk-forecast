@@ -1,0 +1,94 @@
+{
+  "model_name": "HistGradientBoostingClassifier",
+  "model_params": {
+    "max_iter": 90,
+    "random_state": 42
+  },
+  "features": [
+    "self_avg",
+    "self_last1",
+    "self_last5",
+    "nbr250_avg",
+    "nbr250_last1",
+    "nbr250_last5",
+    "nbr700_avg",
+    "nbr700_last1",
+    "nbr700_last5"
+  ],
+  "grid_degrees": 2.0,
+  "total_cells": 16200,
+  "active_risk_cells": 4451,
+  "total_earthquakes": 18155,
+  "total_earthquakes_through_2025": 17693,
+  "major_quakes_m8_plus": 34,
+  "data_start_year": 1990,
+  "data_end_year": 2026,
+  "train_years": [
+    2000,
+    2014
+  ],
+  "test_years": [
+    2018,
+    2025
+  ],
+  "forecast_year": 2026,
+  "model": {
+    "roc_auc": 0.9706,
+    "top5_capture_pct": 79.0,
+    "top5_capture_pooled_pct": 79.1
+  },
+  "baseline": {
+    "name": "historical avg/yr up to year - 1",
+    "roc_auc": 0.9461,
+    "top5_capture_pct": 80.0,
+    "top5_capture_pooled_pct": 79.8
+  },
+  "risk_summary": {
+    "min": 0.0,
+    "p50": 0.0122,
+    "p95": 0.3168,
+    "max": 0.8634,
+    "threshold": 0.005
+  },
+  "yearly_counts": {
+    "1990": 522,
+    "1991": 426,
+    "1992": 529,
+    "1993": 463,
+    "1994": 499,
+    "1995": 587,
+    "1996": 539,
+    "1997": 454,
+    "1998": 387,
+    "1999": 442,
+    "2000": 552,
+    "2001": 442,
+    "2002": 444,
+    "2003": 482,
+    "2004": 570,
+    "2005": 531,
+    "2006": 507,
+    "2007": 607,
+    "2008": 508,
+    "2009": 516,
+    "2010": 559,
+    "2011": 714,
+    "2012": 444,
+    "2013": 461,
+    "2014": 480,
+    "2015": 446,
+    "2016": 470,
+    "2017": 396,
+    "2018": 484,
+    "2019": 443,
+    "2020": 404,
+    "2021": 562,
+    "2022": 446,
+    "2023": 520,
+    "2024": 344,
+    "2025": 513,
+    "2026": 462
+  },
+  "test_hit_cells": 2114,
+  "train_hit_cells": 4105
+}
